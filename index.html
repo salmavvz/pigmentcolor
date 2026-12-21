@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIGMENT — Squeeze. Mix. Discover.</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#171514;--panel:#221f1d;--cream:#ece3d2;--mute:#a39b8f;--silver:#b9bcc0;--line:#3a3532}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 80% at 50% 0,#2c2825,var(--bg) 70%) fixed;color:var(--cream);font:14px Manrope,system-ui,sans-serif}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;margin:0 0 10px}h2{font-size:20px}h1{font-size:30px;letter-spacing:.08em}
+button,input{font:inherit;color:inherit}button{background:#2d2926;border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
+button:hover,button.on{border-color:var(--silver)}button.on{background:var(--cream);color:#171514}:focus-visible{outline:2px solid var(--silver)}
+input[type=number],input[type=text]{background:#141211;border:1px solid var(--line);border-radius:5px;padding:6px;width:74px}
+input[type=range]{accent-color:var(--silver);width:100%}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+header i{font-family:Fraunces,serif;color:var(--mute);margin-right:auto}
+main{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr) minmax(260px,1fr);gap:16px;padding:16px}
+section{background:var(--panel);border-radius:12px;padding:16px;box-shadow:0 18px 40px #0007,inset 0 1px #ffffff0d;min-width:0}
+canvas{display:block;max-width:100%;touch-action:none}#wheel{width:100%;cursor:crosshair}#pal{width:100%;border-radius:12px;background:repeating-linear-gradient(92deg,#3b2b20 0 7px,#37281e 7px 15px)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.mute{color:var(--mute)}
+.chip{width:34px;height:34px;border-radius:50%;box-shadow:inset 3px 4px 7px #fff5,inset -4px -5px 8px #0006;flex:none}
+#tubes{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px}
+.tube{flex:none;width:92px;text-align:center}.cap{width:30px;height:22px;margin:auto;border-radius:4px;background:repeating-linear-gradient(90deg,#222 0 3px,#555 3px 5px)}
+.body{height:150px;transform-origin:top;transition:transform .15s;background:linear-gradient(90deg,#666,#eee 25%,#a9abae 55%,#f4f4f4 75%,#777);clip-path:polygon(34% 0,66% 0,96% 14%,100% 100%,0 100%,4% 14%);padding-top:34px}
+.label{color:#1c1a18;background:#ece3d2;font:600 9px/1.4 Manrope;padding:5px 2px;min-height:96px}.label b{display:block;font:600 12px Fraunces}.label span{display:block;height:34px;margin:4px 0}
+.crimp{height:8px;background:repeating-linear-gradient(90deg,#888 0 2px,#ddd 2px 4px)}.tube.sq .body{transform:scale(.86,.97)}.tube button{width:100%;margin-top:5px;touch-action:none;user-select:none}
+.bot{grid-column:1/-1;display:grid;grid-template-columns:200px 1fr 1fr;gap:20px}#swatch{height:150px;border-radius:44% 56% 52% 48%/55% 46% 54% 45%;box-shadow:inset 8px 10px 22px #fff4,inset -10px -12px 24px #0007}
+#bar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0}
+dialog{background:var(--panel);color:var(--cream);border:1px solid var(--line);border-radius:12px;max-width:520px;width:92%}dialog::backdrop{background:#000b}
+@media(max-width:980px){main{grid-template-columns:1fr}.mid{order:-1}.bot{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>PIGMENT</h1><i>Squeeze. Mix. Discover.</i>
+<button data-a="studio">Studio</button><button data-a="colors">My colors</button><button data-a="cols">Collections</button><button data-a="sound">Sound</button><button data-a="mute">Mute</button><button data-a="help">Help</button></header>
+<main>
+<section><h2>Colour wheel</h2><canvas id="wheel" width="600" height="600" aria-label="Colour wheel"></canvas>
+<div class="row"><div class="chip" id="chip"></div><div><b id="shex"></b><br><span class="mute" id="srgb"></span></div></div>
+<div class="row"><label>Any colour <input type="color" id="any" value="#d7263d"></label><input type="text" id="hexin" aria-label="HEX" placeholder="#RRGGBB"></div>
+<div class="row"><button data-a="black"><span style="color:#000">⬤</span> Black paint</button><button data-a="white"><span style="color:#fff">⬤</span> White paint</button><button data-a="add">Make a tube</button><button data-a="copysel">Copy codes</button></div></section>
+<section class="mid"><h2>Mixing palette</h2><canvas id="pal" width="800" height="600"></canvas>
+<div class="row"><button data-a="move" class="on">Move</button><button data-a="knife">Palette knife</button><button data-a="brush">Brush</button><button data-a="all">Mix all</button><button data-a="del">Remove blob</button></div>
+<div class="row"><button data-a="undo">Undo</button><button data-a="redo">Redo</button><button data-a="random">Random mix</button><button data-a="reset">Reset palette</button></div>
+<div class="mute" id="status" role="status">Hold a tube’s Squeeze button to add paint.</div></section>
+<section><h2>Paint tubes</h2><div id="tubes"></div><label>Flow per squeeze <input type="range" id="flow" min="1" max="8" value="3"></label><h2 style="margin-top:14px">Mixing ratios</h2><div id="ratios"></div></section>
+<section class="bot"><div><div id="swatch"></div></div>
+<div><h2 id="name"></h2><div id="codes"></div><div id="bar"></div><div id="info" class="mute"></div><div class="row"><button data-a="save">Save colour</button><button data-a="copy">Copy codes</button><button data-a="png">Download swatch</button></div></div>
+<div><h2>Mixing history</h2><div id="hist"></div></div></section>
+</main>
+<dialog id="dlg"><div id="dbody"></div><div class="row"><button data-a="close">Close</button></div></dialog>
+<!-- Mixbox by Secret Weapons, CC BY-NC 4.0: non-commercial use only -->
+<script src="https://scrtwpns.com/mixbox.js"></script>
+<script>
+const $=s=>document.querySelector(s),pal=$('#pal'),g=pal.getContext('2d'),wh=$('#wheel'),w=wh.getContext('2d');
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),hex=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('').toUpperCase();
+const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,srgb=v=>255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055);
+/* Mixing: approximate 16-band reflectance per paint, combined by weighted geometric mean (subtractive), then back to RGB. */
+const S=(x,m,k)=>1/(1+Math.exp(-(x-m)/k)),BASIS=[...Array(16)].map((_,i)=>{const l=400+i*20,b=1-S(l,490,18),r=S(l,590,16);return[r,1-r-b,b]});
+const spec=h=>{const c=rgb(h).map(lin);return BASIS.map(B=>Math.max(.01,B[0]*c[0]+B[1]*c[1]+B[2]*c[2]))};
+const back=R=>[0,1,2].map(j=>R.reduce((s,v,i)=>s+v*BASIS[i][j],0)/BASIS.reduce((s,B)=>s+B[j],0));
+function mix(parts){const es=Object.entries(parts).filter(e=>e[1]>0),T=es.reduce((s,e)=>s+e[1],0);if(!T)return null;
+if(window.mixbox){const z=new Array(mixbox.LATENT_SIZE).fill(0);for(const[h,a]of es)mixbox.rgbToLatent(rgb(h)).forEach((v,i)=>z[i]+=v*a/T);return hex(mixbox.latentToRgb(z).slice(0,3))}
+const R=Array(16).fill(1),res=[0,0,0];for(const[h,a]of es){const p=a/T,sp=spec(h),rt=back(sp);sp.forEach((v,i)=>R[i]*=v**p);rgb(h).map(lin).forEach((v,j)=>res[j]+=(v-rt[j])*p*p)}
+return hex(back(R).map((v,j)=>srgb(Math.max(0,Math.min(1,v+res[j])))))}
+function hsl(h,s,l){const f=n=>{const k=(n+h/30)%12;return 255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))};return hex([f(0),f(8),f(4)])}
+function cname(h){const[r,g_,b]=rgb(h).map(v=>v/255),M=Math.max(r,g_,b),m=Math.min(r,g_,b),d=M-m,l=(M+m)/2;
+if(d<.08)return l>.85?'Titanium White':l<.18?'Studio Black':'Silver Grey';
+let H=M==r?((g_-b)/d+6)%6:M==g_?(b-r)/d+2:(r-g_)/d+4;const n=['Red','Orange','Amber','Yellow','Lime','Green','Emerald','Teal','Cerulean','Cobalt','Ultramarine','Violet','Plum','Magenta','Rose','Crimson'];
+return(l>.7?'Pale ':l<.3?'Deep ':d<.35?'Muted ':'')+n[Math.round(H*60/22.5)%16]}
+
+let sel='#D7263D',tubes=['#D7263D','#FFD100','#1B4DB1','#FFFFFF','#000000'],S0={blobs:[],strokes:[]},cur=null,mode='move',past=[],future=[];
+let store={colors:[],cols:{},hist:[]};try{Object.assign(store,JSON.parse(localStorage.pigment||'{}'))}catch(e){}
+const persist=()=>{try{localStorage.pigment=JSON.stringify(store)}catch(e){}};
+const say=t=>$('#status').textContent=t;
+const snap=()=>{past.push(JSON.stringify(S0));if(past.length>60)past.shift();future=[]};
+function jump(a,b){while(a.length&&a[a.length-1]==JSON.stringify(S0))a.pop();if(!a.length)return say('Nothing left to '+(a===past?'undo':'redo')+'.');b.push(JSON.stringify(S0));S0=JSON.parse(a.pop());cur=null;ui()}
+
+/* Sound: synthesised live, only after a user gesture */
+let ac,out,muted=false,asmr=false,last={};const vol={master:.8,open:.7,squeeze:.7,drop:.8,mix:.7,brush:.6,tap:.6};
+const FX={open:['highpass',2500,.18],squeeze:['bandpass',600,.28],drop:['lowpass',420,.2],mix:['lowpass',1100,.3],brush:['bandpass',3200,.3],tap:['bandpass',1800,.05]};
+function snd(t){if(muted)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.connect(ac.destination);const d=ac.createDelay(),fb=ac.createGain();d.delayTime.value=.11;fb.gain.value=.25;window.wet=ac.createGain();wet.connect(d);d.connect(fb);fb.connect(d);d.connect(out)}
+ac.resume();const n=ac.currentTime;if(n-(last[t]??-1)<.14)return;last[t]=n;out.gain.value=vol.master;wet.gain.value=asmr?.6:0;
+const[type,f,len]=FX[t],b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),D=b.getChannelData(0);let x=0;for(let i=0;i<D.length;i++){x=.6*x+.4*(Math.random()*2-1);D[i]=x*(Math.random()<.03?3:1)}
+const s=ac.createBufferSource(),q=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;q.type=type;q.Q.value=2;q.frequency.setValueAtTime(f,n);q.frequency.exponentialRampToValueAtTime(t=='drop'?90:f*1.5,n+len);
+v.gain.setValueAtTime(.001,n);v.gain.linearRampToValueAtTime(vol[t],n+(t=='tap'?.003:len*.3));v.gain.exponentialRampToValueAtTime(.001,n+len);s.connect(q);q.connect(v);v.connect(out);v.connect(wet);s.start()}catch(e){}}
+
+/* Wheel: smooth blend. Angle = hue; centre white, middle pure colour, rim black */
+const R0=290;let mark=null;
+function at(x,y){const h=(Math.atan2(y,x)*180/Math.PI+360)%360,t=Math.min(1,Math.hypot(x,y)/R0),l=t<.6?1-t/.6*.5:.5*(1-(t-.6)/.4);return hsl(h,1,Math.max(0,l))}
+const img=w.createImageData(600,600);
+for(let y=0;y<600;y++)for(let x=0;x<600;x++){const d=Math.hypot(x-300,y-300);img.data.set([...rgb(at(x-300,y-300)),255*Math.max(0,Math.min(1,R0+.5-d))],(y*600+x)*4)}
+function wheel(){w.putImageData(img,0,0);if(!mark)return;const[x,y]=mark;for(const[c,n]of[['#000',7],['#fff',3]]){w.beginPath();w.arc(x,y,12,0,7);w.strokeStyle=c;w.lineWidth=n;w.stroke()}}
+function pick(c){sel=c.toUpperCase();$('#chip').style.background=sel;$('#shex').textContent=cname(sel)+' '+sel;$('#srgb').textContent='RGB '+rgb(sel).join(', ');$('#any').value=sel.toLowerCase();$('#hexin').value=sel;wheel()}
+function touchWheel(e){const b=wh.getBoundingClientRect();let x=(e.clientX-b.left)*600/b.width-300,y=(e.clientY-b.top)*600/b.height-300;const d=Math.hypot(x,y);if(d>R0){x*=R0/d;y*=R0/d}mark=[x+300,y+300];pick(at(x,y))}
+wh.onpointerdown=e=>{const b=wh.getBoundingClientRect();if(Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)>b.width/2)return;wh.setPointerCapture(e.pointerId);touchWheel(e);snd('tap')};
+wh.onpointermove=e=>{if(wh.hasPointerCapture(e.pointerId))touchWheel(e)};
+$('#any').oninput=e=>(mark=null,pick(e.target.value));$('#hexin').onchange=e=>{const v='#'+e.target.value.replace('#','');/^#[\da-f]{6}$/i.test(v)?(mark=null,pick(v)):say('Enter a HEX code like #3A7BD5.')};
+
+/* Tubes */
+function rack(){const box=$('#tubes');box.innerHTML='';tubes.forEach(c=>{const d=document.createElement('div');d.className='tube';
+d.innerHTML=`<div class="cap"></div><div class="body"><div class="label">ATELIER VÉRA<span style="background:${c}"></span><b>${cname(c)}</b>${c}</div></div><div class="crimp"></div><button>Squeeze</button><button aria-label="Put tube away">Put away</button>`;
+const[sq,rm]=d.querySelectorAll('button');let t,blob;
+const stop=()=>{clearInterval(t);d.classList.remove('sq');if(blob){blob=null;ui()}};
+const start=()=>{snap();const n=S0.blobs.length;blob={x:180+(n*173)%450,y:150+(n*127)%320,parts:{[c]:0},m:1,seed:Math.random()*9};S0.blobs.push(blob);cur=blob;d.classList.add('sq');snd('open');
+const step=()=>{if(!blob)return;blob.parts[c]=Math.min(100,blob.parts[c]+ +$('#flow').value);blob.pour=performance.now()+250;snd('squeeze');setTimeout(()=>snd('drop'),150)};step();t=setInterval(step,200)};
+sq.onpointerdown=e=>{sq.setPointerCapture(e.pointerId);start()};sq.onpointerup=sq.onpointercancel=sq.onlostpointercapture=stop;
+sq.onclick=e=>{if(!e.detail){start();stop()}};rm.onclick=()=>{tubes=tubes.filter(x=>x!=c);rack()};box.append(d)});if(!tubes.length)box.textContent='Pick a colour and press Make a tube.'}
+
+/* Palette */
+const total=b=>Object.values(b.parts).reduce((s,v)=>s+v,0),radius=b=>18+Math.sqrt(total(b))*9;
+function shape(b,r){g.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.283,k=r*(1+.08*Math.sin(3*a+b.seed)+.05*Math.sin(5*a+b.seed*2));g[i?'lineTo':'moveTo'](b.x+k*Math.cos(a),b.y+k*.88*Math.sin(a))}g.closePath()}
+function draw(){g.clearRect(0,0,800,600);g.save();g.shadowColor='#000a';g.shadowBlur=30;g.shadowOffsetY=14;g.fillStyle='#d9d0bd';g.beginPath();g.ellipse(400,300,375,275,0,0,7);g.fill();g.restore();
+g.globalCompositeOperation='destination-out';g.beginPath();g.ellipse(690,330,32,48,0,0,7);g.fill();g.globalCompositeOperation='source-over';
+g.lineCap=g.lineJoin='round';for(const s of S0.strokes){g.strokeStyle=s.c;for(let j=-3;j<4;j++){g.lineWidth=5;g.globalAlpha=.75;g.beginPath();s.p.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0]+j*3,p[1]+j*4));g.stroke()}g.globalAlpha=1}
+for(const b of S0.blobs){const r=radius(b),c=mix(b.parts);if(!c)continue;g.save();g.shadowColor='#0007';g.shadowBlur=14;g.shadowOffsetY=7;shape(b,r);g.fillStyle=c;g.fill();g.restore();g.save();shape(b,r);g.clip();
+if(b.m<1){const es=Object.keys(b.parts);g.globalAlpha=1-b.m;es.forEach((h,i)=>{g.strokeStyle=h;g.lineWidth=r*.8/es.length+5;for(let n=0;n<2;n++){g.beginPath();g.arc(b.x,b.y,r*(.15+.75*(i+n*es.length)/(es.length*2)),b.seed+i+b.m*7,b.seed+i+b.m*7+4);g.stroke()}});g.globalAlpha=1}
+const q=g.createRadialGradient(b.x-r*.4,b.y-r*.45,2,b.x,b.y,r*1.1);q.addColorStop(0,'#ffffff77');q.addColorStop(.3,'#ffffff11');q.addColorStop(1,'#00000055');g.fillStyle=q;g.fillRect(b.x-r*2,b.y-r*2,r*4,r*4);
+g.strokeStyle='#fff8';g.lineWidth=4;g.beginPath();g.arc(b.x,b.y,r*.6,3.6,4.5);g.stroke();g.restore();
+if(b.pour>performance.now()){g.strokeStyle=c;g.lineWidth=12+Math.sin(performance.now()/40)*3;g.beginPath();g.moveTo(b.x,0);g.lineTo(b.x,b.y);g.stroke()}
+if(b===cur){g.setLineDash([5,6]);g.strokeStyle='#171514';g.lineWidth=2;shape(b,r+8);g.stroke();g.setLineDash([])}}}
+(function loop(){draw();requestAnimationFrame(loop)})();
+function merge(a,b){const ta=total(a),tb=total(b);for(const h in b.parts)a.parts[h]=(a.parts[h]||0)+b.parts[h];a.x=(a.x*ta+b.x*tb)/(ta+tb);a.y=(a.y*ta+b.y*tb)/(ta+tb);a.m=0;S0.blobs.splice(S0.blobs.indexOf(b),1);cur=a;snd('mix')}
+const touches=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<(radius(a)+radius(b))*.7;
+function settle(b){const t=performance.now();(function f(){b.m=Math.min(1,b.m+.012);if(b.m<1)requestAnimationFrame(f);else log(b)})()}
+function log(b){const c=mix(b.parts);if(Object.keys(b.parts).length>1&&store.hist[0]?.c!=c){store.hist.unshift({c,parts:{...b.parts}});store.hist.length=Math.min(store.hist.length,12);persist()}ui()}
+const pt=e=>{const b=pal.getBoundingClientRect();return[(e.clientX-b.left)*800/b.width,(e.clientY-b.top)*600/b.height]};
+const hit=(x,y)=>[...S0.blobs].reverse().find(b=>Math.hypot(b.x-x,b.y-y)<radius(b));
+let drag=null;
+pal.onpointerdown=e=>{pal.setPointerCapture(e.pointerId);const[x,y]=pt(e),b=hit(x,y);snap();drag={x,y,b};
+if(mode=='move'){cur=b||null;if(!b)snd('tap')}else if(mode=='brush'){const c=b?mix(b.parts):cur&&mix(cur.parts);if(c){drag.s={c,p:[[x,y]]};S0.strokes.push(drag.s)}else say('Start the brush on a blob of paint.')}else snd('tap');ui()};
+pal.onpointermove=e=>{if(!drag)return;const[x,y]=pt(e),dx=x-drag.x,dy=y-drag.y;drag.x=x;drag.y=y;
+if(drag.s){drag.s.p.push([x,y]);snd('brush')}else if(mode=='move'&&drag.b){drag.b.x=x;drag.b.y=y}else if(mode=='knife'){const b=hit(x,y);if(!b)return;const o=S0.blobs.find(o=>o!==b&&touches(o,b));if(o)merge(b,o);b.m=Math.min(1,b.m+Math.hypot(dx,dy)/900);b.seed+=.04;b.x+=dx*.15;b.y+=dy*.15;cur=b;snd('mix')}};
+pal.onpointerup=pal.onpointercancel=()=>{if(!drag)return;const b=drag.b;if(mode=='move'&&b){const o=S0.blobs.find(o=>o!==b&&touches(o,b));if(o){merge(b,o);settle(b)}}
+if(mode=='knife'&&cur&&cur.m>=1)log(cur);drag=null;ui()};
+
+/* Results */
+function composition(){if(cur&&S0.blobs.includes(cur))return cur.parts;const p={};S0.blobs.forEach(b=>{for(const h in b.parts)p[h]=(p[h]||0)+b.parts[h]});return p}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function ui(){const P=composition(),es=Object.entries(P),T=es.reduce((s,e)=>s+e[1],0),c=mix(P);
+$('#swatch').style.background=c||'#2d2926';$('#name').textContent=c?cname(c):'A clean palette';$('#codes').textContent=c?`HEX ${c}, RGB ${rgb(c).join(', ')}`:'Squeeze a tube to begin.';
+$('#bar').innerHTML=es.map(([h,a])=>`<div title="${cname(h)}" style="background:${h};width:${a/T*100}%"></div>`).join('');
+const pc=es.map(e=>Math.round(e[1]/T*100)),d=pc.reduce(gcd,0)||1;
+$('#info').textContent=c?`Ratio ${pc.map(v=>v/d).join(' : ')}. Total ${T.toFixed(0)} units. ${cur?'Selected blob.':'Whole palette.'} Engine: ${window.mixbox?'Mixbox pigment model':'basic approximation'}.`:'';
+const box=$('#ratios');box.innerHTML=es.length?'':'<span class="mute">No paint yet.</span>';
+es.forEach(([h,a],i)=>{const d=document.createElement('div');d.innerHTML=`<div class="row"><div class="chip" style="background:${h};width:18px;height:18px"></div>${cname(h)} <b>${pc[i]}%</b></div>${cur?`<div class="row" style="flex-wrap:nowrap"><input type="range" min="0" max="100" value="${a}"><input type="number" min="0" max="100" value="${+a.toFixed(1)}" aria-label="Units"></div>`:''}`;
+d.querySelectorAll('input').forEach(n=>n.onchange=()=>{snap();cur=S0.blobs.find(b=>b===cur);cur.parts[h]=Math.max(0,Math.min(100,+n.value||0));if(!total(cur)){S0.blobs.splice(S0.blobs.indexOf(cur),1);cur=null}ui()});box.append(d)});
+if(es.length&&!cur)box.insertAdjacentHTML('beforeend','<p class="mute">Tap a blob to adjust its amounts.</p>');
+$('#hist').innerHTML=store.hist.length?'':'<span class="mute">Your mixes will appear here.</span>';
+store.hist.forEach(h=>{const b=document.createElement('button');b.className='chip';b.style.background=h.c;b.title='Put '+h.c+' back on the palette';b.setAttribute('aria-label',b.title);b.onclick=()=>place(h.parts);$('#hist').append(b,' ')})}
+function place(parts){snap();cur={x:400,y:300,parts:{...parts},m:1,seed:Math.random()*9};S0.blobs.push(cur);snd('drop');ui()}
+
+/* Saved colours, collections, settings */
+const dlg=$('#dlg'),body=$('#dbody');
+const show=html=>{body.innerHTML=html;if(!dlg.open)dlg.showModal()};
+function colorRow(c,del){const d=document.createElement('div');d.className='row';d.innerHTML=`<div class="chip" style="background:${c}"></div>${cname(c)} ${c} <button>Make a tube</button><button>Remove</button>`;const[a,b]=d.querySelectorAll('button');a.onclick=()=>{addTube(c);dlg.close()};b.onclick=del;return d}
+function colors(){show('<h2>My colors</h2>'+(store.colors.length?'':'<p>Press Save colour to keep a mix here.</p>'));store.colors.forEach((c,i)=>body.append(colorRow(c,()=>{store.colors.splice(i,1);persist();colors()})))}
+function cols(){show('<h2>Collections</h2><div class="row"><input type="text" id="cn" placeholder="Name" style="width:160px"><button id="cadd">Add current colour</button></div>');
+$('#cadd').onclick=()=>{const n=$('#cn').value.trim(),c=mix(composition())||sel;if(!n)return $('#cn').focus();store.cols[n]=[...new Set([...(Object.hasOwn(store.cols,n)?store.cols[n]:[]),c])];persist();cols()};
+for(const n in store.cols){const h=document.createElement('h2');h.textContent=n;body.append(h);store.cols[n].forEach((c,i)=>body.append(colorRow(c,()=>{store.cols[n].splice(i,1);if(!store.cols[n].length)delete store.cols[n];persist();cols()})))}}
+function sound(){show(`<h2>Sound</h2>${Object.keys(vol).map(k=>`<label>${k}<input type="range" data-v="${k}" min="0.01" max="1" step=".01" value="${vol[k]}"></label>`).join('')}<div class="row"><button id="as">ASMR mode ${asmr?'on':'off'}</button></div>`);
+body.querySelectorAll('[data-v]').forEach(i=>i.onchange=()=>{vol[i.dataset.v]=+i.value;snd(i.dataset.v=='master'?'tap':i.dataset.v)});$('#as').onclick=()=>{asmr=!asmr;sound();snd('mix')}}
+const help=()=>show('<h2>Welcome to the studio</h2><p>1. Pick a colour on the wheel and make a tube.</p><p>2. Hold Squeeze to pour paint. Longer means more.</p><p>3. Drag one blob onto another, use the palette knife, or press Mix all.</p><p>4. Tap a blob to change its ratios, then save your colour.</p>');
+function addTube(c){if(!tubes.includes(c))tubes.push(c);rack();snd('open');say(cname(c)+' tube is on the rack.')}
+const copy=c=>{if(!c)return say('Mix a colour first.');const t=`${c} rgb(${rgb(c).join(', ')})`;navigator.clipboard?.writeText(t).then(()=>say('Copied '+t),()=>say('Copy this: '+t))};
+const A={black:()=>{mark=null;pick('#000000');addTube(sel)},white:()=>{mark=null;pick('#FFFFFF');addTube(sel)},add:()=>addTube(sel),copysel:()=>copy(sel),copy:()=>copy(mix(composition())),undo:()=>jump(past,future),redo:()=>jump(future,past),
+reset:()=>{snap();S0={blobs:[],strokes:[]};cur=null},del:()=>{if(!cur)return say('Tap a blob first.');snap();S0.blobs.splice(S0.blobs.indexOf(cur),1);cur=null},
+all:()=>{if(S0.blobs.length<2)return say('Add at least two blobs to mix.');snap();const a=S0.blobs[0];while(S0.blobs.length>1)merge(a,S0.blobs[1]);settle(a)},
+random:()=>{const p={};[...Array(2+(Math.random()*2|0))].forEach(()=>p[hsl(Math.random()*360,.9,.25+Math.random()*.55)]=5+(Math.random()*30|0));place(p);cur.m=0;settle(cur)},
+save:()=>{const c=mix(composition());if(!c)return say('Mix a colour first.');if(!store.colors.includes(c))store.colors.push(c);persist();say('Saved '+c+' to My colors.')},
+png:()=>{const c=mix(composition());if(!c)return say('Mix a colour first.');const v=document.createElement('canvas');v.width=600;v.height=750;const x=v.getContext('2d');x.fillStyle='#ece3d2';x.fillRect(0,0,600,750);x.fillStyle=c;x.fillRect(40,40,520,520);x.fillStyle='#171514';x.font='36px Georgia';x.fillText(cname(c),40,630);x.font='26px sans-serif';x.fillText(c+'   RGB '+rgb(c).join(', '),40,680);x.fillText('PIGMENT',40,725);const a=document.createElement('a');a.href=v.toDataURL();a.download='pigment-'+c.slice(1)+'.png';a.click()},
+studio:()=>dlg.close(),close:()=>dlg.close(),colors,cols,sound,help,mute:()=>{muted=!muted;const b=$('[data-a=mute]');b.textContent=muted?'Unmute':'Mute';if(ac)muted?ac.suspend():ac.resume()}};
+for(const m of['move','knife','brush'])A[m]=()=>{mode=m;['move','knife','brush'].forEach(x=>$(`[data-a=${x}]`).classList.toggle('on',x==m))};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a){A[a]();if(!['mute','sound'].includes(a))snd('tap');ui()}});
+pick(sel);rack();ui();try{if(!localStorage.pigmentSeen){localStorage.pigmentSeen=1;help()}}catch(e){help()}
+</script></body></html>
